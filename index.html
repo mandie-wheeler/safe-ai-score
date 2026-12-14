@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Safe AI Score | How safely does your team use AI?</title>
+  <meta name="description" content="Ten questions, two minutes. See how safely your small business uses AI, and the one thing to fix first.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --sage:#588d73; --teal:#22878d; --rose:#c46d79; --mint:#e9f1e7; --cream:#efe7da; --ink:#23302b; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:'Josefin Sans', system-ui, sans-serif; background:var(--cream); color:var(--ink); }
+    main { max-width:640px; margin:0 auto; padding:48px 20px 64px; }
+    .eyebrow { color:var(--teal); font-weight:700; letter-spacing:.08em; text-transform:uppercase; font-size:.85rem; }
+    h1 { font-size:2.2rem; margin:.3em 0 .4em; line-height:1.15; }
+    p { line-height:1.55; font-size:1.08rem; }
+    .card { background:#fff; border-radius:16px; padding:28px; box-shadow:0 8px 30px rgba(35,48,43,.08); margin-top:24px; }
+    .progress { height:8px; background:var(--mint); border-radius:99px; overflow:hidden; margin-bottom:20px; }
+    .progress span { display:block; height:100%; background:var(--sage); transition:width .3s; }
+    .area { color:var(--rose); font-weight:600; font-size:.9rem; text-transform:uppercase; letter-spacing:.06em; }
+    .question { font-size:1.35rem; font-weight:600; margin:.4em 0 1em; line-height:1.3; }
+    button.answer { display:block; width:100%; text-align:left; font:inherit; font-size:1.05rem; padding:14px 16px; margin:10px 0;
+      border:2px solid var(--mint); border-radius:12px; background:#fff; cursor:pointer; color:var(--ink); }
+    button.answer:hover, button.answer:focus { border-color:var(--teal); outline:none; }
+    .score { font-size:4rem; font-weight:700; color:var(--teal); line-height:1; }
+    .band { display:inline-block; padding:6px 14px; border-radius:99px; color:#fff; font-weight:600; margin:10px 0; }
+    .band.at-risk { background:var(--rose); } .band.getting-there { background:#c99a3e; } .band.good-shape { background:var(--sage); }
+    .fix { background:var(--mint); border-radius:12px; padding:16px; }
+    a.cta { display:inline-block; margin-top:18px; background:var(--teal); color:#fff; text-decoration:none; padding:14px 22px; border-radius:12px; font-weight:600; }
+    .small { font-size:.9rem; color:#5c6b64; }
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Safe AI Score</div>
+    <h1>How safely does your team use AI?</h1>
+    <p>Ten questions, about two minutes. You'll get a score out of 100 and the one thing to fix first.</p>
+
+    <section class="card" id="quiz">
+      <div class="progress"><span id="bar" style="width:0%"></span></div>
+      <div class="area" id="area"></div>
+      <div class="question" id="question"></div>
+      <div id="answers"></div>
+      <p class="small" id="count"></p>
+    </section>
+
+    <section class="card" id="result" hidden>
+      <div class="small">Your Safe AI Score</div>
+      <div class="score" id="score"></div>
+      <div class="band" id="band"></div>
+      <p id="message"></p>
+      <div class="fix">
+        <strong>Fix first: <span id="weakest"></span></strong>
+        <p id="firstFix" style="margin:.4em 0 0"></p>
+      </div>
+      <a class="cta" href="https://optimaloperations.ie/safe-ai-at-work">Get the free one-page AI policy</a>
+      <p class="small">A starting point, not legal advice. Made by <a href="https://optimaloperations.ie">Optimal Operations</a>.</p>
+    </section>
+  </main>
+
+  <script type="module">
+    import { QUESTIONS, AREAS } from './src/questions.js';
+    import { scoreAnswers } from './src/score.js';
+
+    const answers = {};
+    let index = 0;
+    const el = (id) => document.getElementById(id);
+
+    function show() {
+      const q = QUESTIONS[index];
+      el('bar').style.width = `${(index / QUESTIONS.length) * 100}%`;
+      el('area').textContent = AREAS[q.area];
+      el('question').textContent = q.text;
+      el('count').textContent = `Question ${index + 1} of ${QUESTIONS.length}`;
+      el('answers').replaceChildren(...q.answers.map((answer, i) => {
+        const button = document.createElement('button');
+        button.className = 'answer';
+        button.type = 'button';
+        button.textContent = answer.label;
+        button.addEventListener('click', () => choose(q.id, i));
+        return button;
+      }));
+    }
+
+    function choose(id, i) {
+      answers[id] = i;
+      index += 1;
+      if (index < QUESTIONS.length) return show();
+
+      const result = scoreAnswers(answers);
+      el('quiz').hidden = true;
+      el('result').hidden = false;
+      el('score').textContent = result.score;
+      el('band').textContent = result.bandLabel;
+      el('band').className = `band ${result.band}`;
+      el('message').textContent = result.message;
+      el('weakest').textContent = result.weakestAreaLabel;
+      el('firstFix').textContent = result.firstFix;
+    }
+
+    show();
+  </script>
+</body>
+</html>

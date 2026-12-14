@@ -1,0 +1,11 @@
+{
+  "name": "safe-ai-score",
+  "version": "1.0.0",
+  "description": "Ten questions that tell a small business how safely its team uses AI, and what to fix first.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Mandie Wheeler (https://optimaloperations.ie)",
+  "scripts": {
+    "test": "node --test"
+  }
+}
